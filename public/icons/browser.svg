@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="browser-outer" x1="64" y1="6" x2="64" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E5E9F0"/>
+    </linearGradient>
+    <linearGradient id="browser-dial" x1="64" y1="18" x2="64" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3EC5FF"/>
+      <stop offset="100%" stop-color="#0B6CE8"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="url(#browser-outer)"/>
+  <circle cx="64" cy="64" r="46" fill="url(#browser-dial)"/>
+  <!-- Compass ticks -->
+  <g stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round">
+    <line x1="64" y1="22" x2="64" y2="28"/>
+    <line x1="64" y1="100" x2="64" y2="106"/>
+    <line x1="22" y1="64" x2="28" y2="64"/>
+    <line x1="100" y1="64" x2="106" y2="64"/>
+  </g>
+  <!-- Compass needle (rotated 45 deg) -->
+  <g transform="translate(64 64) rotate(45)">
+    <polygon points="0,-36 7.5,0 -7.5,0" fill="#FF3B30"/>
+    <polygon points="0,36 7.5,0 -7.5,0" fill="#FFFFFF"/>
+    <circle cx="0" cy="0" r="3" fill="#CBD5E1"/>
+  </g>
+  <rect x="6.75" y="6.75" width="114.5" height="114.5" rx="25.25" stroke="#000000" stroke-opacity="0.08" stroke-width="1.5"/>
+</svg>

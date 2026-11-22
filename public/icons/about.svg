@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="about-bg" x1="64" y1="4" x2="64" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#ECEEF3"/>
+    </linearGradient>
+    <clipPath id="about-squircle">
+      <rect x="6" y="6" width="116" height="116" rx="26"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#about-squircle)">
+    <rect x="6" y="6" width="116" height="116" rx="26" fill="url(#about-bg)"/>
+    <g transform="translate(64 64)" opacity="0.9">
+      <rect x="-9.5" y="-44" width="19" height="36" rx="9.5" fill="#FF6B35" transform="rotate(0)"/>
+      <rect x="-9.5" y="-44" width="19" height="36" rx="9.5" fill="#FFB800" transform="rotate(45)"/>
+      <rect x="-9.5" y="-44" width="19" height="36" rx="9.5" fill="#7ED321" transform="rotate(90)"/>
+      <rect x="-9.5" y="-44" width="19" height="36" rx="9.5" fill="#20C997" transform="rotate(135)"/>
+      <rect x="-9.5" y="-44" width="19" height="36" rx="9.5" fill="#2997FF" transform="rotate(180)"/>
+      <rect x="-9.5" y="-44" width="19" height="36" rx="9.5" fill="#5856D6" transform="rotate(225)"/>
+      <rect x="-9.5" y="-44" width="19" height="36" rx="9.5" fill="#AF52DE" transform="rotate(270)"/>
+      <rect x="-9.5" y="-44" width="19" height="36" rx="9.5" fill="#FF2D55" transform="rotate(315)"/>
+    </g>
+    <circle cx="64" cy="64" r="9" fill="#FFFFFF" fill-opacity="0.85"/>
+  </g>
+  <rect x="6.75" y="6.75" width="114.5" height="114.5" rx="25.25" stroke="#000000" stroke-opacity="0.08" stroke-width="1.5"/>
+</svg>

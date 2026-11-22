@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="proj-left" x1="36" y1="6" x2="36" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#48B8FF"/>
+      <stop offset="100%" stop-color="#0E72E8"/>
+    </linearGradient>
+    <linearGradient id="proj-right" x1="92" y1="6" x2="92" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6FAFF"/>
+      <stop offset="100%" stop-color="#C8DCF4"/>
+    </linearGradient>
+    <clipPath id="proj-squircle">
+      <rect x="6" y="6" width="116" height="116" rx="26"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#proj-squircle)">
+    <rect x="6" y="6" width="116" height="116" fill="url(#proj-right)"/>
+    <path d="M6 6H72C60 30 57 52 60 66H73C68 84 65 102 68 122H6V6Z" fill="url(#proj-left)"/>
+    <path d="M72 6C60 30 57 52 60 66H73C68 84 65 102 68 122" stroke="#0A4C9E" stroke-opacity="0.2" stroke-width="2" fill="none"/>
+    <!-- Eyes -->
+    <rect x="34" y="40" width="6.5" height="15" rx="3.25" fill="#1C2733"/>
+    <rect x="86" y="40" width="6.5" height="15" rx="3.25" fill="#1C2733"/>
+    <!-- Smile -->
+    <path d="M31 80C41 92 53 96 64 96C75 96 87 92 97 80" stroke="#1C2733" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+  </g>
+  <rect x="6.75" y="6.75" width="114.5" height="114.5" rx="25.25" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="1.5"/>
+</svg>

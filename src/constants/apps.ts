@@ -1,5 +1,3 @@
-export const ICON_CDN = 'https://cdn.jim-nielsen.com/macos/1024';
-
 export type AppConfig = {
   id: string;
   labelPt: string;
@@ -14,42 +12,42 @@ export const ALL_APPS: AppConfig[] = [
     id: 'about',
     labelPt: 'Sobre Mim',
     labelEn: 'About Me',
-    icon: `${ICON_CDN}/photos-2021-05-28.png`,
+    icon: '/icons/about.svg',
     type: 'app'
   },
   {
     id: 'projects',
     labelPt: 'Projetos',
     labelEn: 'Projects',
-    icon: `${ICON_CDN}/finder-2021-09-10.png`,
+    icon: '/icons/projects.svg',
     type: 'app'
   },
   {
     id: 'terminal',
     labelPt: 'Terminal',
     labelEn: 'Terminal',
-    icon: `${ICON_CDN}/terminal-2021-06-03.png`,
+    icon: '/icons/terminal.svg',
     type: 'app'
   },
   {
     id: 'skills',
     labelPt: 'Skills',
     labelEn: 'Skills',
-    icon: `${ICON_CDN}/notes-2021-05-25.png`,
+    icon: '/icons/skills.svg',
     type: 'app'
   },
   {
     id: 'contact',
     labelPt: 'Contato',
     labelEn: 'Contact',
-    icon: `${ICON_CDN}/mail-2021-05-25.png`,
+    icon: '/icons/contact.svg',
     type: 'app'
   },
   {
     id: 'resume',
     labelPt: 'Currículo',
     labelEn: 'Resume',
-    icon: `https://cdn.jim-nielsen.com/macos/1024/textedit-2021-06-03.png`,
+    icon: '/icons/resume.svg',
     type: 'download',
     href: '/Curriculo_Vilanir.pdf'
   },
@@ -57,7 +55,7 @@ export const ALL_APPS: AppConfig[] = [
     id: 'browser',
     labelPt: 'Browser',
     labelEn: 'Browser',
-    icon: `https://cdn.jim-nielsen.com/macos/1024/safari-2021-06-02.png`,
+    icon: '/icons/browser.svg',
     type: 'app'
   }
 ];
