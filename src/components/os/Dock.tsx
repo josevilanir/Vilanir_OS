@@ -10,11 +10,13 @@ export default function Dock() {
   const { lang } = useLanguageStore()
 
   const dockApps = ALL_APPS
-    .filter(app => DOCK_APP_IDS.includes(app.id))
-    .map(app => ({
+    .filter((app): app is Extract<typeof app, { type: 'app' }> =>
+      app.type === 'app' && DOCK_APP_IDS.includes(app.id),
+    )
+    .map((app) => ({
       id: app.id,
       name: lang === 'pt' ? app.labelPt : app.labelEn,
-      icon: app.icon
+      icon: app.icon,
     }))
 
   const openApps = windows

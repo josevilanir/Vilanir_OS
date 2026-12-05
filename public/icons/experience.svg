@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="exp-bg" x1="64" y1="6" x2="64" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="exp-case" x1="64" y1="42" x2="64" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#D1FAE5"/>
+    </linearGradient>
+    <clipPath id="exp-squircle">
+      <rect x="6" y="6" width="116" height="116" rx="26"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#exp-squircle)">
+    <rect x="6" y="6" width="116" height="116" fill="url(#exp-bg)"/>
+    <!-- Handle -->
+    <path d="M48 44V35C48 31.6863 50.6863 29 54 29H74C77.3137 29 80 31.6863 80 35V44" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <!-- Briefcase body -->
+    <rect x="26" y="42" width="76" height="54" rx="12" fill="url(#exp-case)"/>
+    <!-- Flap divider -->
+    <path d="M26 65H102" stroke="#059669" stroke-opacity="0.25" stroke-width="3"/>
+    <!-- Clasp -->
+    <rect x="57" y="59" width="14" height="12" rx="4" fill="#059669"/>
+  </g>
+  <rect x="6.75" y="6.75" width="114.5" height="114.5" rx="25.25" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.5"/>
+</svg>

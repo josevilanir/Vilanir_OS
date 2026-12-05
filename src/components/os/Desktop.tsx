@@ -14,6 +14,7 @@ import { ALL_APPS, DESKTOP_APP_IDS, AppConfig } from '@/constants/apps'
 
 // Lazy load apps
 const AboutMe = dynamic(() => import('@/components/apps/AboutMe'))
+const Experience = dynamic(() => import('@/components/apps/Experience'))
 const TerminalApp = dynamic(() => import('@/components/apps/TerminalApp'))
 const Projects = dynamic(() => import('@/components/apps/Projects'))
 const Skills = dynamic(() => import('@/components/apps/Skills'))
@@ -22,6 +23,7 @@ const BrowserApp = dynamic(() => import('@/components/apps/BrowserApp'))
 
 const APP_COMPONENTS = {
   about: AboutMe,
+  experience: Experience,
   terminal: TerminalApp,
   projects: Projects,
   skills: Skills,
@@ -31,6 +33,7 @@ const APP_COMPONENTS = {
 
 const APP_SIZES: Record<string, { w: number; h: number }> = {
   about: { w: 820, h: 640 },
+  experience: { w: 940, h: 650 },
   terminal: { w: 800, h: 600 },
   projects: { w: 820, h: 600 },
   skills: { w: 820, h: 600 },
@@ -49,12 +52,15 @@ const getMobileServerSnapshot = () => false
 const DESKTOP_ICONS = ALL_APPS.filter(app => DESKTOP_APP_IDS.includes(app.id))
 
 const DEFAULT_ICON_POSITIONS: Record<string, { x: number; y: number }> = {
-  about:    { x: 16, y: 16 },
-  projects: { x: 16, y: 104 },
-  skills:   { x: 16, y: 192 },
-  terminal: { x: 16, y: 280 },
-  resume:   { x: 16, y: 368 },
+  about:      { x: 16, y: 16 },
+  experience: { x: 16, y: 104 },
+  projects:   { x: 16, y: 192 },
+  skills:     { x: 16, y: 280 },
+  terminal:   { x: 16, y: 368 },
+  resume:     { x: 104, y: 16 },
 }
+
+const ICON_POSITIONS_STORAGE_KEY = 'vilanir-icon-positions-v2'
 
 export default function Desktop() {
   const { windows, openWindow } = useWindowStore()
@@ -64,7 +70,7 @@ export default function Desktop() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('vilanir-icon-positions')
+      const saved = localStorage.getItem(ICON_POSITIONS_STORAGE_KEY)
       if (saved) setIconPositions({ ...DEFAULT_ICON_POSITIONS, ...JSON.parse(saved) })
     } catch { /* ignore */ }
   }, [])
@@ -74,20 +80,20 @@ export default function Desktop() {
   const handleIconDragStop = useCallback((id: string, x: number, y: number) => {
     const next = { ...iconPositions, [id]: { x, y } }
     setIconPositions(next)
-    localStorage.setItem('vilanir-icon-positions', JSON.stringify(next))
+    localStorage.setItem(ICON_POSITIONS_STORAGE_KEY, JSON.stringify(next))
   }, [iconPositions])
 
   const handleIconClick = useCallback((icon: AppConfig) => {
     if (isDraggingRef.current) return
     setSelectedIcon(icon.id)
 
-    if (icon.type === 'download' && icon.href) {
+    if (icon.type === 'download') {
       const a = document.createElement('a')
       a.href = icon.href
       a.download = ''
       a.click()
     } else {
-      openWindow(icon.id as Parameters<typeof openWindow>[0])
+      openWindow(icon.id)
     }
   }, [openWindow])
 
@@ -128,13 +134,13 @@ export default function Desktop() {
                   className="flex flex-col items-center gap-2 group active:scale-95 transition-transform duration-100"
                   onClick={(e) => {
                     e.stopPropagation()
-                    if (icon.type === 'download' && icon.href) {
+                    if (icon.type === 'download') {
                       const a = document.createElement('a')
                       a.href = icon.href
                       a.download = ''
                       a.click()
                     } else {
-                      openWindow(icon.id as Parameters<typeof openWindow>[0])
+                      openWindow(icon.id)
                     }
                   }}
                 >

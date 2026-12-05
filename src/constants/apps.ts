@@ -1,47 +1,69 @@
-export type AppConfig = {
-  id: string;
-  labelPt: string;
-  labelEn: string;
-  icon: string;
-  type: 'app' | 'download';
-  href?: string;
-};
+import type { AppId } from '@/store/useWindowStore'
 
-export const ALL_APPS: AppConfig[] = [
+export type DownloadAppId = 'resume'
+export type DesktopItemId = AppId | DownloadAppId
+
+interface BaseAppConfig {
+  readonly labelPt: string
+  readonly labelEn: string
+  readonly icon: string
+}
+
+export interface WindowAppConfig extends BaseAppConfig {
+  readonly id: AppId
+  readonly type: 'app'
+}
+
+export interface DownloadAppConfig extends BaseAppConfig {
+  readonly id: DownloadAppId
+  readonly type: 'download'
+  readonly href: string
+}
+
+export type AppConfig = WindowAppConfig | DownloadAppConfig
+
+export const ALL_APPS: readonly AppConfig[] = [
   {
     id: 'about',
     labelPt: 'Sobre Mim',
     labelEn: 'About Me',
     icon: '/icons/about.svg',
-    type: 'app'
+    type: 'app',
+  },
+  {
+    id: 'experience',
+    labelPt: 'Experiência',
+    labelEn: 'Experience',
+    icon: '/icons/experience.svg',
+    type: 'app',
   },
   {
     id: 'projects',
     labelPt: 'Projetos',
     labelEn: 'Projects',
     icon: '/icons/projects.svg',
-    type: 'app'
+    type: 'app',
   },
   {
     id: 'terminal',
     labelPt: 'Terminal',
     labelEn: 'Terminal',
     icon: '/icons/terminal.svg',
-    type: 'app'
+    type: 'app',
   },
   {
     id: 'skills',
     labelPt: 'Skills',
     labelEn: 'Skills',
     icon: '/icons/skills.svg',
-    type: 'app'
+    type: 'app',
   },
   {
     id: 'contact',
     labelPt: 'Contato',
     labelEn: 'Contact',
     icon: '/icons/contact.svg',
-    type: 'app'
+    type: 'app',
   },
   {
     id: 'resume',
@@ -49,16 +71,31 @@ export const ALL_APPS: AppConfig[] = [
     labelEn: 'Resume',
     icon: '/icons/resume.svg',
     type: 'download',
-    href: '/Curriculo_Vilanir.pdf'
+    href: '/Curriculo_Vilanir.pdf',
   },
   {
     id: 'browser',
     labelPt: 'Browser',
     labelEn: 'Browser',
     icon: '/icons/browser.svg',
-    type: 'app'
-  }
-];
+    type: 'app',
+  },
+]
 
-export const DOCK_APP_IDS = ['about', 'projects', 'terminal', 'skills', 'contact'];
-export const DESKTOP_APP_IDS = ['about', 'projects', 'skills', 'terminal', 'resume'];
+export const DOCK_APP_IDS: readonly AppId[] = [
+  'about',
+  'experience',
+  'projects',
+  'terminal',
+  'skills',
+  'contact',
+]
+
+export const DESKTOP_APP_IDS: readonly DesktopItemId[] = [
+  'about',
+  'experience',
+  'projects',
+  'skills',
+  'terminal',
+  'resume',
+]

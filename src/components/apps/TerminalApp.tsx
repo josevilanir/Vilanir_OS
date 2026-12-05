@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { useLanguageStore, Lang } from '@/store/useLanguageStore'
+import { formatExperienceForTerminal } from '@/constants/experience'
 
 const INITIAL_OUTPUT = {
   pt: [
@@ -29,22 +30,18 @@ const COMMANDS = {
       '  lang pt    — Manter idioma em português',
       '  clear      — Limpar terminal',
     ],
-    exp: [
-      'DATAPREV — Data Engineer (2 anos)',
-      '  Apache Spark, Hadoop, Python, Hive, Oracle DB',
-      '  Pipelines ETL, Data Lakes, Processamento em lote',
-    ],
+    exp: formatExperienceForTerminal('pt'),
     skills: [
-      'Frontend:  Next.js · React · TypeScript · Tailwind CSS',
-      'Mobile:    Flutter · Dart',
-      'Backend:   Node.js · Python · REST APIs',
-      'Data:      Apache Spark · Hadoop · Hive · SQL · Oracle',
-      'DevOps:    Docker · Git · CI/CD',
+      'Frontend:  Next.js · React · Angular · TypeScript · Tailwind CSS',
+      'Mobile:    Flutter · Dart · SQLite',
+      'Backend:   Node.js · Express · C# / .NET · ASP.NET · Python · Ruby on Rails',
+      'Data:      PostgreSQL · SQL Server · Oracle · Redis · Apache Spark · Hadoop · Hive',
+      'DevOps:    Docker · Git · Prisma ORM · Zod · Vitest · BullMQ',
     ],
     contact: [
-      'GitHub:    github.com/vilanir',
-      'LinkedIn:  linkedin.com/in/vilanir',
-      'Email:     josevilanir@email.com',
+      'GitHub:    github.com/josevilanir',
+      'LinkedIn:  linkedin.com/in/josé-vilanir-souza-brito-neto-8a7b7527a',
+      'Email:     vilanirneto@hotmail.com',
     ],
   },
   en: {
@@ -59,22 +56,18 @@ const COMMANDS = {
       '  lang en    — Keep language in English',
       '  clear      — Clear terminal',
     ],
-    exp: [
-      'DATAPREV — Data Engineer (2 years)',
-      '  Apache Spark, Hadoop, Python, Hive, Oracle DB',
-      '  ETL Pipelines, Data Lakes, Batch Processing',
-    ],
+    exp: formatExperienceForTerminal('en'),
     skills: [
-      'Frontend:  Next.js · React · TypeScript · Tailwind CSS',
-      'Mobile:    Flutter · Dart',
-      'Backend:   Node.js · Python · REST APIs',
-      'Data:      Apache Spark · Hadoop · Hive · SQL · Oracle',
-      'DevOps:    Docker · Git · CI/CD',
+      'Frontend:  Next.js · React · Angular · TypeScript · Tailwind CSS',
+      'Mobile:    Flutter · Dart · SQLite',
+      'Backend:   Node.js · Express · C# / .NET · ASP.NET · Python · Ruby on Rails',
+      'Data:      PostgreSQL · SQL Server · Oracle · Redis · Apache Spark · Hadoop · Hive',
+      'DevOps:    Docker · Git · Prisma ORM · Zod · Vitest · BullMQ',
     ],
     contact: [
-      'GitHub:    github.com/vilanir',
-      'LinkedIn:  linkedin.com/in/vilanir',
-      'Email:     josevilanir@email.com',
+      'GitHub:    github.com/josevilanir',
+      'LinkedIn:  linkedin.com/in/josé-vilanir-souza-brito-neto-8a7b7527a',
+      'Email:     vilanirneto@hotmail.com',
     ],
   },
 }
