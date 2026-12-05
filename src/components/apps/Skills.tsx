@@ -28,8 +28,11 @@ const CATEGORIES: Category[] = [
     skills: [
       { name: 'Next.js' },
       { name: 'React' },
+      { name: 'Angular' },
       { name: 'TypeScript' },
       { name: 'Tailwind CSS' },
+      { name: 'Framer Motion' },
+      { name: 'PrimeNG' },
     ],
   },
   {
@@ -42,6 +45,7 @@ const CATEGORIES: Category[] = [
     skills: [
       { name: 'Flutter' },
       { name: 'Dart' },
+      { name: 'SQLite' },
     ],
   },
   {
@@ -53,10 +57,16 @@ const CATEGORIES: Category[] = [
     icon: <Server size={13} />,
     skills: [
       { name: 'Node.js' },
+      { name: 'Express' },
+      { name: 'C# / .NET' },
+      { name: 'ASP.NET' },
       { name: 'Python' },
+      { name: 'Flask' },
       { name: 'Ruby' },
       { name: 'Ruby on Rails' },
       { name: 'REST APIs' },
+      { name: 'WebSocket' },
+      { name: 'RabbitMQ' },
     ],
   },
   {
@@ -67,12 +77,15 @@ const CATEGORIES: Category[] = [
     badgeBg: 'bg-violet-500/15',
     icon: <Database size={13} />,
     skills: [
+      { name: 'PostgreSQL' },
+      { name: 'SQL Server (T-SQL)' },
+      { name: 'Supabase' },
+      { name: 'Redis' },
+      { name: 'Oracle SQL' },
       { name: 'Apache Spark' },
       { name: 'Hadoop' },
       { name: 'Apache Hive' },
       { name: 'ETL' },
-      { name: 'Redis' },
-      { name: 'Oracle SQL' },
     ],
   },
   {
@@ -86,7 +99,9 @@ const CATEGORIES: Category[] = [
       { name: 'Docker' },
       { name: 'Git / GitHub' },
       { name: 'Prisma ORM' },
-      { name: 'PostgreSQL' },
+      { name: 'Zod' },
+      { name: 'Vitest' },
+      { name: 'BullMQ' },
       { name: 'TDD' },
     ],
   },
