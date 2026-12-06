@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
 import { ArrowUpRight, Check, ChevronDown } from 'lucide-react'
 import type { ExperienceEntry } from '@/constants/experience'
 import type { Lang } from '@/store/useLanguageStore'
+import { CollapsibleSection } from '@/components/ui/CollapsibleSection'
 
 interface ExperienceTimelineItemProps {
   entry: ExperienceEntry
@@ -11,8 +11,10 @@ interface ExperienceTimelineItemProps {
   isActive: boolean
   isPassed: boolean
   isRevealed: boolean
+  isExpanded: boolean
   lang: Lang
   onSelectStep: (index: number) => void
+  onToggleExpand: () => void
   onOpenProjects: () => void
 }
 
@@ -24,11 +26,12 @@ export function ExperienceTimelineItem({
   isActive,
   isPassed,
   isRevealed,
+  isExpanded,
   lang,
   onSelectStep,
+  onToggleExpand,
   onOpenProjects,
 }: ExperienceTimelineItemProps) {
-  const [isExpanded, setIsExpanded] = useState(false)
 
   const isLeft = stepIndex % 2 === 0
   const stepNumber = stepIndex + 1
@@ -199,11 +202,8 @@ export function ExperienceTimelineItem({
           </p>
 
           {/* Expandable details ("Ver mais") */}
-          {isExpanded && (
-            <div
-              id={detailsId}
-              className="flex flex-col gap-3 pt-2.5 border-t border-white/[0.08]"
-            >
+          <CollapsibleSection id={detailsId} isOpen={isExpanded}>
+            <div className="flex flex-col gap-3 pt-2.5 border-t border-white/[0.08]">
               <ul className="flex flex-col gap-2">
                 {entry.highlights[lang].map((item) => (
                   <li
@@ -238,7 +238,7 @@ export function ExperienceTimelineItem({
                 </div>
               )}
             </div>
-          )}
+          </CollapsibleSection>
 
           {/* Compact footer: stack tags + Ver mais toggle */}
           <div className="flex items-end justify-between gap-3 pt-1">
@@ -261,8 +261,8 @@ export function ExperienceTimelineItem({
             <button
               type="button"
               aria-expanded={isExpanded}
-              aria-controls={isExpanded ? detailsId : undefined}
-              onClick={() => setIsExpanded((prev) => !prev)}
+              aria-controls={detailsId}
+              onClick={onToggleExpand}
               className="shrink-0 inline-flex items-center gap-1 text-[11px] font-medium text-white/75 hover:text-white px-2 py-1 rounded-md hover:bg-white/[0.07] transition-[background-color,color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
             >
               <span>

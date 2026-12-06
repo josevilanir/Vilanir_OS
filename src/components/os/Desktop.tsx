@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useState, useCallback, useRef, useEffect, useSyncExternalStore } from 'react'
+import { useState, useCallback, useRef, useSyncExternalStore } from 'react'
 import { Rnd } from 'react-rnd'
 import { useWindowStore } from '@/store/useWindowStore'
 import { useLanguageStore } from '@/store/useLanguageStore'
@@ -10,7 +10,12 @@ import Dock from './Dock'
 import WindowFrame from './WindowFrame'
 import TitleUpdater from './TitleUpdater'
 
-import { ALL_APPS, DESKTOP_APP_IDS, AppConfig } from '@/constants/apps'
+import {
+  ALL_APPS,
+  DESKTOP_APP_IDS,
+  getDownloadForLang,
+  type AppConfig,
+} from '@/constants/apps'
 
 // Lazy load apps
 const AboutMe = dynamic(() => import('@/components/apps/AboutMe'))
@@ -49,9 +54,11 @@ function subscribeMobile(cb: () => void) {
 const getMobileSnapshot = () => window.matchMedia('(max-width: 767px)').matches
 const getMobileServerSnapshot = () => false
 
-const DESKTOP_ICONS = ALL_APPS.filter(app => DESKTOP_APP_IDS.includes(app.id))
+const DESKTOP_ICONS = ALL_APPS.filter((app) => DESKTOP_APP_IDS.includes(app.id))
 
-const DEFAULT_ICON_POSITIONS: Record<string, { x: number; y: number }> = {
+type IconPositions = Record<string, { x: number; y: number }>
+
+const DEFAULT_ICON_POSITIONS: IconPositions = {
   about:      { x: 16, y: 16 },
   experience: { x: 16, y: 104 },
   projects:   { x: 16, y: 192 },
@@ -61,41 +68,97 @@ const DEFAULT_ICON_POSITIONS: Record<string, { x: number; y: number }> = {
 }
 
 const ICON_POSITIONS_STORAGE_KEY = 'vilanir-icon-positions-v2'
+const iconPositionListeners = new Set<() => void>()
+let cachedIconPositionsRaw: string | null | undefined
+let cachedIconPositions: IconPositions = DEFAULT_ICON_POSITIONS
+
+function subscribeIconPositions(cb: () => void) {
+  iconPositionListeners.add(cb)
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === ICON_POSITIONS_STORAGE_KEY) cb()
+  }
+  window.addEventListener('storage', onStorage)
+  return () => {
+    iconPositionListeners.delete(cb)
+    window.removeEventListener('storage', onStorage)
+  }
+}
+
+function getIconPositionsSnapshot(): IconPositions {
+  try {
+    const raw = localStorage.getItem(ICON_POSITIONS_STORAGE_KEY)
+    if (raw === cachedIconPositionsRaw) return cachedIconPositions
+    cachedIconPositionsRaw = raw
+    cachedIconPositions = raw
+      ? { ...DEFAULT_ICON_POSITIONS, ...JSON.parse(raw) }
+      : DEFAULT_ICON_POSITIONS
+    return cachedIconPositions
+  } catch {
+    return DEFAULT_ICON_POSITIONS
+  }
+}
+
+const getIconPositionsServerSnapshot = () => DEFAULT_ICON_POSITIONS
+
+function saveIconPosition(id: string, x: number, y: number) {
+  const next: IconPositions = { ...getIconPositionsSnapshot(), [id]: { x, y } }
+  const raw = JSON.stringify(next)
+  cachedIconPositionsRaw = raw
+  cachedIconPositions = next
+  try {
+    localStorage.setItem(ICON_POSITIONS_STORAGE_KEY, raw)
+  } catch {
+    // Ignore storage quota or private mode failures
+  }
+  iconPositionListeners.forEach((cb) => cb())
+}
 
 export default function Desktop() {
-  const { windows, openWindow } = useWindowStore()
-  const { lang } = useLanguageStore()
-  const isMobile = useSyncExternalStore(subscribeMobile, getMobileSnapshot, getMobileServerSnapshot)
-  const [iconPositions, setIconPositions] = useState<Record<string, { x: number; y: number }>>(DEFAULT_ICON_POSITIONS)
+  const windows = useWindowStore((s) => s.windows)
+  const openWindow = useWindowStore((s) => s.openWindow)
+  const lang = useLanguageStore((s) => s.lang)
+  const isMobile = useSyncExternalStore(
+    subscribeMobile,
+    getMobileSnapshot,
+    getMobileServerSnapshot,
+  )
+  const iconPositions = useSyncExternalStore(
+    subscribeIconPositions,
+    getIconPositionsSnapshot,
+    getIconPositionsServerSnapshot,
+  )
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(ICON_POSITIONS_STORAGE_KEY)
-      if (saved) setIconPositions({ ...DEFAULT_ICON_POSITIONS, ...JSON.parse(saved) })
-    } catch { /* ignore */ }
-  }, [])
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null)
   const isDraggingRef = useRef(false)
 
   const handleIconDragStop = useCallback((id: string, x: number, y: number) => {
-    const next = { ...iconPositions, [id]: { x, y } }
-    setIconPositions(next)
-    localStorage.setItem(ICON_POSITIONS_STORAGE_KEY, JSON.stringify(next))
-  }, [iconPositions])
+    saveIconPosition(id, x, y)
+    window.requestAnimationFrame(() => {
+      isDraggingRef.current = false
+    })
+  }, [])
+
+  const triggerDownload = useCallback((href: string, filename: string) => {
+    const a = document.createElement('a')
+    a.href = href
+    a.download = filename
+    a.rel = 'noopener noreferrer'
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+  }, [])
 
   const handleIconClick = useCallback((icon: AppConfig) => {
     if (isDraggingRef.current) return
     setSelectedIcon(icon.id)
 
     if (icon.type === 'download') {
-      const a = document.createElement('a')
-      a.href = icon.href
-      a.download = ''
-      a.click()
+      const asset = getDownloadForLang(icon, lang)
+      triggerDownload(asset.href, asset.filename)
     } else {
       openWindow(icon.id)
     }
-  }, [openWindow])
+  }, [lang, openWindow, triggerDownload])
 
   const visibleWindows = windows.filter((w) => !w.isMinimized)
 
@@ -107,13 +170,19 @@ export default function Desktop() {
       }}
     >
       {/* Animated background blobs */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full
-          bg-blue-600/20 blur-[120px] animate-pulse" style={{ animationDuration: '6s' }} />
-        <div className="absolute bottom-1/3 right-1/4 w-80 h-80 rounded-full
-          bg-purple-600/15 blur-[100px] animate-pulse" style={{ animationDuration: '8s', animationDelay: '2s' }} />
-        <div className="absolute top-1/2 right-1/3 w-64 h-64 rounded-full
-          bg-cyan-500/10 blur-[80px] animate-pulse" style={{ animationDuration: '10s', animationDelay: '4s' }} />
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div
+          className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-blue-600/20 blur-[120px] animate-pulse motion-reduce:animate-none"
+          style={{ animationDuration: '6s' }}
+        />
+        <div
+          className="absolute bottom-1/3 right-1/4 w-80 h-80 rounded-full bg-purple-600/15 blur-[100px] animate-pulse motion-reduce:animate-none"
+          style={{ animationDuration: '8s', animationDelay: '2s' }}
+        />
+        <div
+          className="absolute top-1/2 right-1/3 w-64 h-64 rounded-full bg-cyan-500/10 blur-[80px] animate-pulse motion-reduce:animate-none"
+          style={{ animationDuration: '10s', animationDelay: '4s' }}
+        />
       </div>
 
       <TitleUpdater />
@@ -131,14 +200,13 @@ export default function Desktop() {
               {DESKTOP_ICONS.map((icon) => (
                 <button
                   key={icon.id}
-                  className="flex flex-col items-center gap-2 group active:scale-95 transition-transform duration-100"
+                  type="button"
+                  className="flex flex-col items-center gap-2 group active:scale-95 transition-transform duration-100 motion-reduce:transition-none motion-reduce:active:scale-100 rounded-xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                   onClick={(e) => {
                     e.stopPropagation()
                     if (icon.type === 'download') {
-                      const a = document.createElement('a')
-                      a.href = icon.href
-                      a.download = ''
-                      a.click()
+                      const asset = getDownloadForLang(icon, lang)
+                      triggerDownload(asset.href, asset.filename)
                     } else {
                       openWindow(icon.id)
                     }
@@ -146,10 +214,9 @@ export default function Desktop() {
                 >
                   <div className="w-16 h-16 flex items-center justify-center drop-shadow-lg">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={icon.icon} alt={icon.id} className="w-full h-full object-contain" />
+                    <img src={icon.icon} alt="" className="w-full h-full object-contain" />
                   </div>
-                  <span className="text-white text-[11px] font-medium text-center leading-tight
-                    drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
+                  <span className="text-white text-[11px] font-medium text-center leading-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
                     {lang === 'pt' ? icon.labelPt : icon.labelEn}
                   </span>
                 </button>
@@ -176,22 +243,29 @@ export default function Desktop() {
                 className="cursor-default"
               >
                 <button
-                  className="flex flex-col items-center gap-1 w-full h-full group"
+                  type="button"
+                  className="flex flex-col items-center gap-1 w-full h-full group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                   onClick={(e) => { e.stopPropagation(); handleIconClick(icon) }}
                 >
-                  <div className={`w-14 h-14 flex items-center justify-center transition-all duration-150
-                    ${isSelected ? 'brightness-75' : 'group-hover:drop-shadow-xl'}`}>
+                  <div
+                    className={`w-14 h-14 flex items-center justify-center transition-all duration-150 motion-reduce:transition-none ${
+                      isSelected ? 'brightness-75' : 'group-hover:drop-shadow-xl'
+                    }`}
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img 
-                      src={icon.icon} 
-                      alt={icon.id} 
-                      className={`w-full h-full object-contain transition-transform duration-150
-                        ${isSelected ? 'scale-95' : 'group-hover:scale-105'}`} 
+                    <img
+                      src={icon.icon}
+                      alt=""
+                      className={`w-full h-full object-contain transition-transform duration-150 motion-reduce:transition-none ${
+                        isSelected ? 'scale-95' : 'group-hover:scale-105'
+                      }`}
                     />
                   </div>
-                  <span className={`text-white text-[11px] font-medium text-center
-                    leading-tight px-1 rounded shadow-sm
-                    ${isSelected ? 'bg-blue-500/60' : 'drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]'}`}>
+                  <span
+                    className={`text-white text-[11px] font-medium text-center leading-tight px-1 rounded shadow-sm ${
+                      isSelected ? 'bg-blue-500/60' : 'drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]'
+                    }`}
+                  >
                     {lang === 'pt' ? icon.labelPt : icon.labelEn}
                   </span>
                 </button>
@@ -212,6 +286,7 @@ export default function Desktop() {
               isActive={win.isActive}
               isMaximized={win.isMaximized}
               zIndex={win.zIndex}
+              lastTransition={win.lastTransition}
               defaultWidth={size.w}
               defaultHeight={size.h}
             >

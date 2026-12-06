@@ -15,17 +15,8 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
   const extraStackCount = project.stack.length - MAX_VISIBLE_STACK
 
   return (
-    <div
-      onClick={() => onSelect(project)}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onSelect(project)
-        }
-      }}
-      className={`group relative flex flex-col rounded-2xl border ${project.theme.borderColor} text-left transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40`}
+    <article
+      className={`group relative h-full flex flex-col rounded-2xl border ${project.theme.borderColor} text-left transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 focus-within:ring-2 focus-within:ring-white/50`}
       style={{
         padding: '18px',
         gap: '12px',
@@ -39,38 +30,45 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
         <Folder
           size={32}
           fill="currentColor"
-          className={`${project.theme.folderColor} transition-transform duration-200 group-hover:scale-105 shrink-0`}
+          aria-hidden="true"
+          className={`${project.theme.folderColor} transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 shrink-0`}
         />
 
         <div className="flex items-center gap-1.5 flex-wrap justify-end">
           {project.origin === 'client' && (
             <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-              <BadgeCheck size={10} />
+              <BadgeCheck size={10} aria-hidden="true" />
               PRD
             </span>
           )}
 
           {project.visibility === 'private' && (
             <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-white/8 text-white/60 border border-white/10">
-              <Lock size={10} />
+              <Lock size={10} aria-hidden="true" />
               Privado
             </span>
           )}
 
           {project.visibility === 'opensource' && (
             <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30">
-              <GitBranch size={10} />
+              <GitBranch size={10} aria-hidden="true" />
               Open Source
             </span>
           )}
         </div>
       </div>
 
-      {/* Title & purpose */}
+      {/* Title & purpose — stretched button covers the card cleanly */}
       <div className="flex flex-col text-left gap-1">
-        <p className="text-[15px] font-bold text-white leading-tight m-0">
-          {project.name}
-        </p>
+        <h3 className="text-[15px] font-bold text-white leading-tight m-0">
+          <button
+            type="button"
+            onClick={() => onSelect(project)}
+            className="text-left cursor-pointer focus-visible:outline-none after:absolute after:inset-0 after:rounded-2xl"
+          >
+            {project.name}
+          </button>
+        </h3>
         <div className="flex items-center gap-1.5 text-white/50 text-xs m-0">
           <PurposeIcon purpose={project.purpose} size={12} />
           <span>{PURPOSE_LABEL[project.purpose]}</span>
@@ -98,20 +96,20 @@ export function ProjectCard({ project, onSelect }: ProjectCardProps) {
         )}
       </div>
 
-      {/* Quick demo link */}
+      {/* Quick demo link (sibling above stretched card button) */}
       {project.demo && (
         <a
           href={project.demo}
           target="_blank"
           rel="noopener noreferrer"
-          onClick={(e) => e.stopPropagation()}
-          className="inline-flex items-center gap-1.5 self-start text-[11px] px-3 py-1 rounded-lg border border-white/10 text-white/60 hover:text-white hover:bg-white/10 transition-colors"
+          aria-label={`Demo — ${project.name}`}
+          className="relative z-10 inline-flex items-center gap-1.5 self-start min-h-6 text-[11px] px-3 py-1 rounded-lg border border-white/10 text-white/65 hover:text-white hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
           style={{ background: 'rgba(255,255,255,0.05)' }}
         >
-          <ExternalLink size={11} />
+          <ExternalLink size={11} aria-hidden="true" />
           Demo
         </a>
       )}
-    </div>
+    </article>
   )
 }

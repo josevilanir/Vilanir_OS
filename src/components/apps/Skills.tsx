@@ -1,173 +1,155 @@
 'use client'
 
-import { useState } from 'react'
-import { Code2, Database, Smartphone, Server, Wrench } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Code2, Database, Server, Smartphone, Wrench } from 'lucide-react'
+import {
+  SKILL_CATEGORIES,
+  getExperiencesForSkill,
+  getProjectsForSkill,
+  type SkillCategoryId,
+} from '@/constants/skills'
+import { useLanguageStore } from '@/store/useLanguageStore'
+import { useWindowStore } from '@/store/useWindowStore'
+import { SkillCard } from './skills/SkillCard'
 
-interface Skill {
-  name: string
+const CATEGORY_ICONS: Readonly<Record<SkillCategoryId, React.ReactNode>> = {
+  frontend: <Code2 size={13} aria-hidden="true" />,
+  mobile: <Smartphone size={13} aria-hidden="true" />,
+  backend: <Server size={13} aria-hidden="true" />,
+  data: <Database size={13} aria-hidden="true" />,
+  devops: <Wrench size={13} aria-hidden="true" />,
 }
 
-interface Category {
-  label: string
-  icon: React.ReactNode
-  accent: string
-  border: string
-  glow: string
-  badgeBg: string
-  skills: Skill[]
-}
+const SKILL_PROJECTS_MAP = new Map(
+  SKILL_CATEGORIES.flatMap((c) =>
+    c.skills.map((skill) => [skill.id, getProjectsForSkill(skill)] as const),
+  ),
+)
 
-const CATEGORIES: Category[] = [
-  {
-    label: 'Frontend',
-    accent: 'text-cyan-400',
-    border: 'border-cyan-500/30',
-    glow: 'shadow-cyan-500/20',
-    badgeBg: 'bg-cyan-500/15',
-    icon: <Code2 size={13} />,
-    skills: [
-      { name: 'Next.js' },
-      { name: 'React' },
-      { name: 'Angular' },
-      { name: 'TypeScript' },
-      { name: 'Tailwind CSS' },
-      { name: 'Framer Motion' },
-      { name: 'PrimeNG' },
-    ],
-  },
-  {
-    label: 'Mobile',
-    accent: 'text-pink-400',
-    border: 'border-pink-500/30',
-    glow: 'shadow-pink-500/20',
-    badgeBg: 'bg-pink-500/15',
-    icon: <Smartphone size={13} />,
-    skills: [
-      { name: 'Flutter' },
-      { name: 'Dart' },
-      { name: 'SQLite' },
-    ],
-  },
-  {
-    label: 'Backend',
-    accent: 'text-emerald-400',
-    border: 'border-emerald-500/30',
-    glow: 'shadow-emerald-500/20',
-    badgeBg: 'bg-emerald-500/15',
-    icon: <Server size={13} />,
-    skills: [
-      { name: 'Node.js' },
-      { name: 'Express' },
-      { name: 'C# / .NET' },
-      { name: 'ASP.NET' },
-      { name: 'Python' },
-      { name: 'Flask' },
-      { name: 'Ruby' },
-      { name: 'Ruby on Rails' },
-      { name: 'REST APIs' },
-      { name: 'WebSocket' },
-      { name: 'RabbitMQ' },
-    ],
-  },
-  {
-    label: 'Data',
-    accent: 'text-violet-400',
-    border: 'border-violet-500/30',
-    glow: 'shadow-violet-500/20',
-    badgeBg: 'bg-violet-500/15',
-    icon: <Database size={13} />,
-    skills: [
-      { name: 'PostgreSQL' },
-      { name: 'SQL Server (T-SQL)' },
-      { name: 'Supabase' },
-      { name: 'Redis' },
-      { name: 'Oracle SQL' },
-      { name: 'Apache Spark' },
-      { name: 'Hadoop' },
-      { name: 'Apache Hive' },
-      { name: 'ETL' },
-    ],
-  },
-  {
-    label: 'DevOps',
-    accent: 'text-orange-400',
-    border: 'border-orange-500/30',
-    glow: 'shadow-orange-500/20',
-    badgeBg: 'bg-orange-500/15',
-    icon: <Wrench size={13} />,
-    skills: [
-      { name: 'Docker' },
-      { name: 'Git / GitHub' },
-      { name: 'Prisma ORM' },
-      { name: 'Zod' },
-      { name: 'Vitest' },
-      { name: 'BullMQ' },
-      { name: 'TDD' },
-    ],
-  },
-]
+const SKILL_EXPERIENCES_MAP = new Map(
+  SKILL_CATEGORIES.flatMap((c) =>
+    c.skills.map((skill) => [skill.id, getExperiencesForSkill(skill)] as const),
+  ),
+)
 
 export default function Skills() {
+  const lang = useLanguageStore((s) => s.lang)
+  const openProject = useWindowStore((s) => s.openProject)
+  const openProjectsWithStack = useWindowStore((s) => s.openProjectsWithStack)
+  const openExperienceStep = useWindowStore((s) => s.openExperienceStep)
+
   const [active, setActive] = useState(0)
-  const [animKey, setAnimKey] = useState(0)
+  const [expandedSkillId, setExpandedSkillId] = useState<string | null>(
+    SKILL_CATEGORIES[0]?.skills[0]?.id ?? null,
+  )
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
-  const cat = CATEGORIES[active]
+  const category = SKILL_CATEGORIES[active]
 
-  function selectTab(i: number) {
-    if (i === active) return
-    setActive(i)
-    setAnimKey((k) => k + 1)
+  function selectTab(index: number) {
+    if (index === active) return
+    setActive(index)
+    setExpandedSkillId(null)
+  }
+
+  function handleTabKeyDown(e: React.KeyboardEvent<HTMLButtonElement>, index: number) {
+    const count = SKILL_CATEGORIES.length
+    let nextIndex: number | null = null
+
+    if (e.key === 'ArrowRight') nextIndex = (index + 1) % count
+    else if (e.key === 'ArrowLeft') nextIndex = (index - 1 + count) % count
+    else if (e.key === 'Home') nextIndex = 0
+    else if (e.key === 'End') nextIndex = count - 1
+
+    if (nextIndex !== null) {
+      e.preventDefault()
+      selectTab(nextIndex)
+      tabRefs.current[nextIndex]?.focus()
+    }
+  }
+
+  function toggleSkill(skillId: string) {
+    setExpandedSkillId((prev) => (prev === skillId ? null : skillId))
   }
 
   return (
     <div className="h-full flex flex-col overflow-hidden text-white">
-      {/* Tabs */}
-      <div className="flex items-center gap-1 px-4 pt-3 pb-0 shrink-0 border-b border-white/5 overflow-x-auto scrollbar-none">
-        {CATEGORIES.map((c, i) => (
-          <button
-            key={c.label}
-            onClick={() => selectTab(i)}
-            className={[
-              'flex items-center gap-1.5 px-3 py-1.5 rounded-t-md text-[11px] font-semibold tracking-wide transition-all duration-200 select-none',
-              i === active
-                ? `${c.accent} bg-white/10 border-b-2 border-current`
-                : 'text-white/40 hover:text-white/70 hover:bg-white/5',
-            ].join(' ')}
-          >
-            <span className={i === active ? c.accent : ''}>{c.icon}</span>
-            {c.label}
-          </button>
-        ))}
+      <h1 className="sr-only">
+        {lang === 'pt' ? 'Habilidades e Tecnologias' : 'Skills and Tech Stack'}
+      </h1>
+
+      {/* Category Tabs */}
+      <div
+        role="tablist"
+        aria-label={lang === 'pt' ? 'Categorias de habilidades' : 'Skill categories'}
+        className="flex items-center gap-1 px-4 pt-3 pb-0 shrink-0 border-b border-white/10 overflow-x-auto scrollbar-none"
+      >
+        {SKILL_CATEGORIES.map((c, i) => {
+          const isSelected = i === active
+          return (
+            <button
+              key={c.id}
+              ref={(el) => {
+                tabRefs.current[i] = el
+              }}
+              id={`skills-tab-${c.id}`}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              aria-controls={`skills-panel-${c.id}`}
+              tabIndex={isSelected ? 0 : -1}
+              onClick={() => selectTab(i)}
+              onKeyDown={(e) => handleTabKeyDown(e, i)}
+              className={[
+                'flex items-center gap-1.5 min-h-8 px-3 py-1.5 rounded-t-md text-[11px] font-semibold tracking-wide transition-[color,background-color,border-color] duration-200 motion-reduce:transition-none select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60',
+                isSelected
+                  ? `${c.accent} bg-white/10 border-b-2 border-current`
+                  : 'text-white/45 hover:text-white/75 hover:bg-white/5',
+              ].join(' ')}
+            >
+              <span className={isSelected ? c.accent : ''}>
+                {CATEGORY_ICONS[c.id]}
+              </span>
+              {c.label}
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Helper subtitle */}
+      <div className="px-6 pt-3.5 pb-0 shrink-0 flex items-center justify-between gap-2 text-[11px] text-white/50">
+        <span>
+          {lang === 'pt'
+            ? 'Clique em uma skill para acessar os projetos e experiências onde ela foi aplicada.'
+            : 'Click any skill to jump directly to the projects and experiences where it was used.'}
+        </span>
       </div>
 
       {/* Cards grid */}
       <div
-        key={animKey}
-        className="flex-1 overflow-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 content-start"
-        style={{ padding: '28px 24px', gap: '16px', animation: 'skillsFadeIn 0.25s ease forwards' }}
+        key={category.id}
+        id={`skills-panel-${category.id}`}
+        role="tabpanel"
+        aria-labelledby={`skills-tab-${category.id}`}
+        className="flex-1 overflow-auto grid grid-cols-1 sm:grid-cols-2 items-start content-start gap-3.5 px-6 pt-4 pb-6 os-tab-fade"
       >
-        {cat.skills.map((skill, i) => (
-          <div
-            key={skill.name}
-            className={`relative rounded-xl border ${cat.border} bg-white/5 hover:bg-white/10 backdrop-blur-md flex items-center gap-4 shadow-lg ${cat.glow} transition-all duration-200 hover:scale-[1.02] cursor-default`}
-            style={{ padding: '20px 24px', animationDelay: `${i * 30}ms`, animation: 'skillsSlideUp 0.3s ease forwards', opacity: 0 }}
-          >
-            <div className={`h-2 w-2 rounded-full bg-current ${cat.accent} shadow-[0_0_8px_currentColor]`} />
-            <span className="text-[14px] font-semibold text-white/90 leading-tight tracking-wide">{skill.name}</span>
-          </div>
+        {category.skills.map((skill, index) => (
+          <SkillCard
+            key={skill.id}
+            skill={skill}
+            category={category}
+            projects={SKILL_PROJECTS_MAP.get(skill.id) ?? []}
+            experiences={SKILL_EXPERIENCES_MAP.get(skill.id) ?? []}
+            isExpanded={expandedSkillId === skill.id}
+            index={index}
+            lang={lang}
+            onToggle={() => toggleSkill(skill.id)}
+            onOpenProject={openProject}
+            onFilterStack={openProjectsWithStack}
+            onOpenExperience={openExperienceStep}
+          />
         ))}
       </div>
-
-      <style>{`
-        @keyframes skillsFadeIn {
-          from { opacity: 0; }
-          to   { opacity: 1; }
-        }
-        @keyframes skillsSlideUp {
-          from { opacity: 0; transform: translateY(8px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
     </div>
   )
 }

@@ -10,6 +10,7 @@ import {
 } from '@/constants/projects'
 import { OriginIcon } from './purposeIcons'
 import { FilterDrawer } from './FilterDrawer'
+import { CollapsibleSection } from '@/components/ui/CollapsibleSection'
 
 interface ProjectFiltersProps {
   activeOrigin: ProjectOrigin | 'all'
@@ -55,7 +56,11 @@ export function ProjectFilters({
           <span className="text-sm text-white/45 font-light tracking-wide">
             ~/projects
           </span>
-          <span className="text-xs text-white/40 tabular-nums">
+          <span
+            role="status"
+            aria-live="polite"
+            className="text-xs text-white/40 tabular-nums"
+          >
             {filteredCount} de {totalCount}
           </span>
         </div>
@@ -65,13 +70,13 @@ export function ProjectFilters({
           aria-expanded={isFilterOpen}
           aria-controls="projects-filter-panel"
           onClick={onToggleFilterPanel}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 min-h-7 px-3 py-1.5 rounded-xl text-xs font-medium border transition-[background-color,color,border-color] motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
             isFilterOpen || activeSubFilterCount > 0
               ? 'bg-cyan-500/15 text-cyan-200 border-cyan-400/35'
               : 'bg-white/6 text-white/70 border-white/10 hover:bg-white/12 hover:text-white'
           }`}
         >
-          <SlidersHorizontal size={12} />
+          <SlidersHorizontal size={12} aria-hidden="true" />
           <span>Filtros</span>
           {activeSubFilterCount > 0 && (
             <span className="px-1.5 py-0.2 rounded-full text-[10px] font-semibold bg-cyan-400/25 text-cyan-100 tabular-nums">
@@ -80,23 +85,23 @@ export function ProjectFilters({
           )}
           <ChevronDown
             size={12}
-            className={`transition-transform duration-200 ${isFilterOpen ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+            className={`transition-transform duration-200 motion-reduce:transition-none ${isFilterOpen ? 'rotate-180' : ''}`}
           />
         </button>
       </div>
 
-      {/* Primary Origin Tabs */}
+      {/* Primary Origin Filter Group */}
       <div
-        role="tablist"
+        role="group"
         aria-label="Categoria de projetos"
         className="flex items-center gap-1 border-b border-white/8 overflow-x-auto scrollbar-none"
       >
         <button
           type="button"
-          role="tab"
-          aria-selected={activeOrigin === 'all'}
+          aria-pressed={activeOrigin === 'all'}
           onClick={() => onSelectOrigin('all')}
-          className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium whitespace-nowrap border-b-2 transition-all cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium whitespace-nowrap border-b-2 transition-[color,background-color,border-color] motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
             activeOrigin === 'all'
               ? 'text-white border-cyan-400 bg-white/6 rounded-t-lg'
               : 'text-white/50 border-transparent hover:text-white/80 hover:bg-white/4 rounded-t-lg'
@@ -114,10 +119,9 @@ export function ProjectFilters({
             <button
               key={origin.id}
               type="button"
-              role="tab"
-              aria-selected={isActive}
+              aria-pressed={isActive}
               onClick={() => onSelectOrigin(origin.id)}
-              className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium whitespace-nowrap border-b-2 transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3 py-2 text-xs font-medium whitespace-nowrap border-b-2 transition-[color,background-color,border-color] motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
                 isActive
                   ? 'text-white border-cyan-400 bg-white/6 rounded-t-lg'
                   : 'text-white/50 border-transparent hover:text-white/80 hover:bg-white/4 rounded-t-lg'
@@ -139,28 +143,30 @@ export function ProjectFilters({
           {activePurpose !== 'all' && (
             <button
               type="button"
+              aria-label={`Remover filtro de propósito: ${PURPOSE_LABEL[activePurpose]}`}
               onClick={() => onSelectPurpose('all')}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] bg-white/10 text-white/80 border border-white/15 hover:bg-white/15 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 min-h-6 px-2.5 py-1 rounded-full text-[11px] bg-white/10 text-white/80 border border-white/15 hover:bg-white/15 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
               <span>Propósito: {PURPOSE_LABEL[activePurpose]}</span>
-              <X size={11} />
+              <X size={11} aria-hidden="true" />
             </button>
           )}
           {activeStack !== 'all' && (
             <button
               type="button"
+              aria-label={`Remover filtro de stack: ${activeStack}`}
               onClick={() => onSelectStack('all')}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] bg-cyan-500/18 text-cyan-200 border border-cyan-400/35 hover:bg-cyan-500/25 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 min-h-6 px-2.5 py-1 rounded-full text-[11px] bg-cyan-500/18 text-cyan-200 border border-cyan-400/35 hover:bg-cyan-500/25 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
             >
               <span>Stack: {activeStack}</span>
-              <X size={11} />
+              <X size={11} aria-hidden="true" />
             </button>
           )}
         </div>
       )}
 
       {/* Collapsible Filter Drawer */}
-      {isFilterOpen && (
+      <CollapsibleSection id="projects-filter-panel" isOpen={isFilterOpen}>
         <FilterDrawer
           activePurpose={activePurpose}
           activeStack={activeStack}
@@ -170,7 +176,7 @@ export function ProjectFilters({
           onSelectStack={onSelectStack}
           onClearSubFilters={onClearSubFilters}
         />
-      )}
+      </CollapsibleSection>
     </div>
   )
 }

@@ -43,3 +43,141 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.3);
 }
+
+/* ─── OS Window & Card Motion ─────────────────────────────────── */
+
+@keyframes osWindowOpen {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes osWindowRestore {
+  0% {
+    opacity: 0;
+    transform: scale(0.62) translateY(34vh);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes osWindowClose {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.88) translateY(12px);
+  }
+}
+
+@keyframes osWindowMinimize {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.42) translateY(42vh);
+  }
+}
+
+@keyframes osCardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes osCardOpen {
+  0% {
+    opacity: 0;
+    transform: scale(0.955) translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes osCardClose {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.955) translateY(10px);
+  }
+}
+
+@keyframes osTabFade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.os-window-open {
+  animation: osWindowOpen 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.os-window-restore {
+  animation: osWindowRestore 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.os-window-close {
+  animation: osWindowClose 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.os-window-minimize {
+  animation: osWindowMinimize 220ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.os-card-enter {
+  animation: osCardEnter 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.os-card-open {
+  animation: osCardOpen 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.os-card-close {
+  animation: osCardClose 160ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.os-tab-fade {
+  animation: osTabFade 200ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .os-window-open,
+  .os-window-restore,
+  .os-window-close,
+  .os-window-minimize,
+  .os-card-enter,
+  .os-card-open,
+  .os-card-close,
+  .os-tab-fade {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+  }
+}

@@ -1,3 +1,4 @@
+import type { Lang } from '@/store/useLanguageStore'
 import type { AppId } from '@/store/useWindowStore'
 
 export type DownloadAppId = 'resume'
@@ -14,13 +15,27 @@ export interface WindowAppConfig extends BaseAppConfig {
   readonly type: 'app'
 }
 
+export interface LocalizedDownloadAsset {
+  readonly href: `/${string}`
+  readonly filename: string
+}
+
 export interface DownloadAppConfig extends BaseAppConfig {
   readonly id: DownloadAppId
   readonly type: 'download'
-  readonly href: string
+  readonly downloads: Readonly<Record<Lang, LocalizedDownloadAsset>>
 }
 
 export type AppConfig = WindowAppConfig | DownloadAppConfig
+
+export function getDownloadForLang(
+  app: DownloadAppConfig,
+  lang: Lang,
+): LocalizedDownloadAsset {
+  return Object.hasOwn(app.downloads, lang)
+    ? app.downloads[lang]
+    : app.downloads.pt
+}
 
 export const ALL_APPS: readonly AppConfig[] = [
   {
@@ -71,7 +86,16 @@ export const ALL_APPS: readonly AppConfig[] = [
     labelEn: 'Resume',
     icon: '/icons/resume.svg',
     type: 'download',
-    href: '/Curriculo_Vilanir.pdf',
+    downloads: {
+      pt: {
+        href: '/Curriculo_Vilanir.pdf',
+        filename: 'Curriculo_Vilanir.pdf',
+      },
+      en: {
+        href: '/Resume_Vilanir_EN.pdf',
+        filename: 'Resume_Vilanir_EN.pdf',
+      },
+    },
   },
   {
     id: 'browser',

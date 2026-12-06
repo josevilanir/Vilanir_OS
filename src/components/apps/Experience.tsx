@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FolderOpen } from 'lucide-react'
-import { EXPERIENCES } from '@/constants/experience'
+import { EXPERIENCES, type ExperienceStepId } from '@/constants/experience'
 import { useLanguageStore } from '@/store/useLanguageStore'
 import { useWindowStore } from '@/store/useWindowStore'
 import { ExperienceHeader } from './experience/ExperienceHeader'
@@ -15,6 +15,10 @@ export default function Experience() {
   const lang = useLanguageStore((s) => s.lang)
   const openWindow = useWindowStore((s) => s.openWindow)
   const [activeIndex, setActiveIndex] = useState(0)
+  const [expandedIds, setExpandedIds] = useState<ReadonlySet<ExperienceStepId>>(() => {
+    const initialStep = useWindowStore.getState().experienceIntent?.stepId
+    return initialStep ? new Set([initialStep]) : new Set()
+  })
   const [revealed, setRevealed] = useState<ReadonlySet<number>>(
     () => new Set([0]),
   )
@@ -22,6 +26,7 @@ export default function Experience() {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
   const progressBarRef = useRef<HTMLDivElement>(null)
   const rafRef = useRef<number | null>(null)
+  const intentRafRef = useRef<number | null>(null)
   const programmaticScrollTimerRef = useRef<number | null>(null)
   const isProgrammaticScrollRef = useRef(false)
 
@@ -73,6 +78,97 @@ export default function Experience() {
 
     setActiveIndex(bestIdx)
   }, [])
+
+  const scrollToStep = useCallback((index: number) => {
+    setActiveIndex(index)
+    setRevealed((prev) => {
+      if (prev.has(index)) return prev
+      const next = new Set(prev)
+      next.add(index)
+      return next
+    })
+
+    const container = scrollContainerRef.current
+    if (!container) return
+
+    const targetRow = container.querySelector<HTMLElement>(
+      `[data-step-index="${index}"]`,
+    )
+    if (!targetRow) return
+
+    const prefersReduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+
+    unlockProgrammaticScroll()
+
+    const containerRect = container.getBoundingClientRect()
+    const targetRect = targetRow.getBoundingClientRect()
+    const targetTop = Math.max(
+      0,
+      container.scrollTop + (targetRect.top - containerRect.top) - SCROLL_TOP_OFFSET_PX,
+    )
+
+    if (!prefersReduced) {
+      isProgrammaticScrollRef.current = true
+      programmaticScrollTimerRef.current = window.setTimeout(
+        unlockProgrammaticScroll,
+        SCROLL_FALLBACK_UNLOCK_MS,
+      )
+    }
+
+    container.scrollTo({
+      top: targetTop,
+      behavior: prefersReduced ? 'instant' : 'smooth',
+    })
+
+    const section = targetRow.querySelector<HTMLElement>('section')
+    section?.focus({ preventScroll: true })
+  }, [unlockProgrammaticScroll])
+
+  const scheduleStepScroll = useCallback(
+    (stepId: ExperienceStepId) => {
+      const targetIndex = EXPERIENCES.findIndex((exp) => exp.id === stepId)
+      if (targetIndex < 0) return
+      if (intentRafRef.current !== null) {
+        window.cancelAnimationFrame(intentRafRef.current)
+      }
+      intentRafRef.current = window.requestAnimationFrame(() => {
+        intentRafRef.current = null
+        scrollToStep(targetIndex)
+      })
+    },
+    [scrollToStep],
+  )
+
+  useEffect(() => {
+    const initialIntent = useWindowStore.getState().experienceIntent
+    if (initialIntent) {
+      scheduleStepScroll(initialIntent.stepId)
+      useWindowStore.getState().clearExperienceIntent()
+    }
+
+    const unsubscribe = useWindowStore.subscribe((state, prevState) => {
+      const intent = state.experienceIntent
+      if (!intent || intent === prevState.experienceIntent) return
+      setExpandedIds((prev) => {
+        if (prev.has(intent.stepId)) return prev
+        const next = new Set(prev)
+        next.add(intent.stepId)
+        return next
+      })
+      scheduleStepScroll(intent.stepId)
+      useWindowStore.getState().clearExperienceIntent()
+    })
+
+    return () => {
+      unsubscribe()
+      if (intentRafRef.current !== null) {
+        window.cancelAnimationFrame(intentRafRef.current)
+        intentRafRef.current = null
+      }
+    }
+  }, [scheduleStepScroll])
 
   useEffect(() => {
     const container = scrollContainerRef.current
@@ -142,51 +238,16 @@ export default function Experience() {
     })
   }
 
-  function scrollToStep(index: number) {
-    setActiveIndex(index)
-    setRevealed((prev) => {
-      if (prev.has(index)) return prev
+  function handleToggleExpand(stepId: ExperienceStepId) {
+    setExpandedIds((prev) => {
       const next = new Set(prev)
-      next.add(index)
+      if (next.has(stepId)) {
+        next.delete(stepId)
+      } else {
+        next.add(stepId)
+      }
       return next
     })
-
-    const container = scrollContainerRef.current
-    if (!container) return
-
-    const targetRow = container.querySelector<HTMLElement>(
-      `[data-step-index="${index}"]`,
-    )
-    if (!targetRow) return
-
-    const prefersReduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches
-
-    unlockProgrammaticScroll()
-
-    const containerRect = container.getBoundingClientRect()
-    const targetRect = targetRow.getBoundingClientRect()
-    const targetTop = Math.max(
-      0,
-      container.scrollTop + (targetRect.top - containerRect.top) - SCROLL_TOP_OFFSET_PX,
-    )
-
-    if (!prefersReduced) {
-      isProgrammaticScrollRef.current = true
-      programmaticScrollTimerRef.current = window.setTimeout(
-        unlockProgrammaticScroll,
-        SCROLL_FALLBACK_UNLOCK_MS,
-      )
-    }
-
-    container.scrollTo({
-      top: targetTop,
-      behavior: prefersReduced ? 'instant' : 'smooth',
-    })
-
-    const section = targetRow.querySelector<HTMLElement>('section')
-    section?.focus({ preventScroll: true })
   }
 
   return (
@@ -239,8 +300,10 @@ export default function Experience() {
                 isActive={index === activeIndex}
                 isPassed={index < activeIndex}
                 isRevealed={revealed.has(index)}
+                isExpanded={expandedIds.has(entry.id)}
                 lang={lang}
                 onSelectStep={scrollToStep}
+                onToggleExpand={() => handleToggleExpand(entry.id)}
                 onOpenProjects={() => openWindow('projects')}
               />
             ))}
@@ -251,7 +314,7 @@ export default function Experience() {
             <button
               type="button"
               onClick={() => openWindow('projects')}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium bg-[#17162e] hover:bg-white/12 text-white/85 hover:text-white border border-white/15 transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.97] motion-reduce:active:scale-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-medium bg-[#17162e] hover:bg-white/12 text-white/85 hover:text-white border border-white/15 transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
             >
               <FolderOpen size={13} aria-hidden="true" />
               <span>

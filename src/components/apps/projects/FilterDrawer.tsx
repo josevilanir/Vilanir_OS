@@ -31,7 +31,6 @@ export function FilterDrawer({
 
   return (
     <div
-      id="projects-filter-panel"
       className="rounded-2xl border border-white/10 bg-white/4 backdrop-blur-md p-4 flex flex-col gap-4"
     >
       {/* Propósito */}
